@@ -15,7 +15,10 @@ export function TeamTypeChart({ teams }: { teams: ProductTeamResponse[] }) {
 
 function formatData(teams: ProductTeamResponse[]) {
   const teamTypeKeys = Object.keys(TeamType) as TeamType[];
-  const dataRows = teamTypeKeys.map((teamType) => formatDataRow(intl.getString(teamType), teams, teamType));
+  const dataRows = teamTypeKeys.map((teamType) => {
+    const label = intl.getString(teamType) ?? teamType; // fallback if translation is missing
+    return formatDataRow(label, teams, teamType);
+  });
   return dataRows.filter((row) => row.value > 0);
 }
 

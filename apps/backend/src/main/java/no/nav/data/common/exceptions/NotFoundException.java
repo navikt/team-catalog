@@ -8,4 +8,8 @@ public class NotFoundException extends RuntimeException {
 	public NotFoundException(String message) {
 		super(message);
 	}
+
+	public static NotFoundException resourceNotFound(String navIdent) {
+		return new NotFoundException(String.format("Resource not found for navIdent=%s", navIdent));
+	}
 }

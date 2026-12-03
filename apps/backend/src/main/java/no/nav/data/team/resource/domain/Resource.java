@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.storage.domain.ChangeStamp;
 import no.nav.data.common.storage.domain.DomainObject;
 import no.nav.data.team.resource.dto.NomRessurs;
@@ -22,7 +21,6 @@ import java.util.UUID;
 
 import static java.util.Objects.isNull;
 
-@Slf4j
 @Data
 @Builder
 @AllArgsConstructor
@@ -55,6 +53,32 @@ public class Resource implements DomainObject {
 
     public Resource(NomRessurs nomRessurs) {
         cloneFrom(nomRessurs);
+    }
+
+    public Resource(Resource resource) {
+        id = resource.id;
+        changeStamp = resource.changeStamp == null ? null : new ChangeStamp(
+                resource.changeStamp.getCreatedBy(),
+                resource.changeStamp.getCreatedDate(),
+                resource.changeStamp.getLastModifiedBy(),
+                resource.changeStamp.getLastModifiedDate()
+        );
+        resourceHashCode = resource.resourceHashCode;
+        partition = resource.partition;
+        offset = resource.offset;
+        readTime = resource.readTime;
+        stale = resource.stale;
+
+        navIdent = resource.navIdent;
+        givenName = resource.givenName;
+        familyName = resource.familyName;
+        fullName = resource.fullName;
+        email = resource.email;
+        onLeave = resource.onLeave;
+        resourceType = resource.resourceType;
+        originalResourceType = resource.originalResourceType;
+        startDate = resource.startDate;
+        endDate = resource.endDate;
     }
 
     private void cloneFrom(NomRessurs nomRessurs) {

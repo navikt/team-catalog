@@ -3,6 +3,7 @@ package no.nav.data.team.resource;
 import io.prometheus.client.Counter;
 import io.prometheus.client.Gauge;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.data.common.exceptions.NotFoundException;
 import no.nav.data.common.storage.StorageService;
 import no.nav.data.common.storage.domain.GenericStorage;
 import no.nav.data.common.utils.MetricUtils;
@@ -17,21 +18,16 @@ import no.nav.data.team.settings.dto.Settings;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import static java.util.Objects.isNull;
 import static no.nav.data.common.utils.StreamUtils.convert;
 
 @Slf4j
 @Service
 public class
 NomClient {
-
-    private static final int MAX_SEARCH_RESULTS = 100;
 
     private static final Gauge gauge = MetricUtils.gauge()
             .name("nom_resources_gauge").help("Resources from nom indexed").register();
@@ -78,6 +74,18 @@ NomClient {
                 .map(Resource::getFullName);
     }
 
+    public Resource save(Resource resource) {
+        var newestResource = resourceRepository.findByIdent(resource.getNavIdent())
+                .map(GenericStorage::toResource)
+                .orElseThrow(() -> NotFoundException.resourceNotFound(resource.getNavIdent()));
+        if (isNull(newestResource.getEmail()) || newestResource.getEmail().isBlank() || !Objects.equals(newestResource.getEmail(), resource.getEmail())) {
+            newestResource.setEmail(resource.getEmail());
+            var savedState = storage.save(newestResource);
+            ResourceState.put(savedState);
+            return savedState;
+        }
+        return newestResource;
+    }
 
     public List<Resource> add(List<NomRessurs> nomResources) {
         if (count() == 0) { // State er tom == Startup => re-laste ResourceState fra basen
@@ -185,7 +193,6 @@ NomClient {
 
     private static class ResourceState {
 
-        static final String FIELD_IDENT = "ident";
 
         private static final Map<String, Resource> allResources = new HashMap<>(1 << 15);
         private static final Map<String, Resource> allResourcesByMail = new HashMap<>(1 << 15);

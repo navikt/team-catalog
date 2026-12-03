@@ -4,8 +4,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import no.nav.data.common.exceptions.NotFoundException;
 import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.common.rest.RestResponsePage;
+import no.nav.data.common.rest.StandardResponse;
 import no.nav.data.common.security.SecurityUtils;
 import no.nav.data.common.validator.Validator;
 import no.nav.data.team.resource.domain.Resource;
@@ -32,12 +34,14 @@ public class ResourceController {
 
     private final NomClient nomClient;
     private final NomGraphClient nomGraphClient;
+    private final ResourceService resourceService;
     private final NomAzurePictureService nomAzurePictureService;
     private final SecurityUtils securityUtils;
 
-    public ResourceController(NomClient nomClient, NomGraphClient nomGraphClient, NomAzurePictureService nomAzurePictureService, SecurityUtils securityUtils) {
+    public ResourceController(NomClient nomClient, NomGraphClient nomGraphClient, ResourceService resourceService, NomAzurePictureService nomAzurePictureService, SecurityUtils securityUtils) {
         this.nomClient = nomClient;
         this.nomGraphClient = nomGraphClient;
+        this.resourceService = resourceService;
         this.nomAzurePictureService = nomAzurePictureService;
         this.securityUtils = securityUtils;
     }
@@ -61,7 +65,7 @@ public class ResourceController {
     @GetMapping("/search/{name}")
     public ResponseEntity<RestResponsePage<ResourceResponse>> searchResourceName(@PathVariable String name) {
         log.debug("Resource search '{}'", name);
-        return internalSearchResourceName(name,false);
+        return internalSearchResourceName(name, false);
     }
 
     @Operation(summary = "Search active resources")
@@ -77,15 +81,14 @@ public class ResourceController {
     @GetMapping("/{id}")
     public ResponseEntity<ResourceResponse> getById(@PathVariable String id) {
         log.info("Resource get id={}", id);
-        var resource = nomClient.getByNavIdent(id);
-        return resource.map(value -> ResponseEntity.ok(value.convertToResponse())).orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.ok(resourceService.getByNavIdent(id).convertToResponse());
     }
 
     @Operation(summary = "Get Resource Units", description = "Only for team-catalog-frackend")
     @ApiResponse(description = "ok")
     @GetMapping("/{id}/units")
     public ResponseEntity<ResourceUnitsResponse> getUnitsById(@PathVariable String id) {
-        securityUtils.assertAuthIsPermittedApp("org","team-catalog-frackend");
+        securityUtils.assertAuthIsPermittedApp("org", "team-catalog-frackend");
         log.info("Resource get units id={}", id);
 
         try {
@@ -101,7 +104,7 @@ public class ResourceController {
     @ApiResponse(description = "OK")
     @GetMapping("/{id}/all-underlying-units")
     public ResponseEntity<ResourceUnitsResponse> allUnderlyingUnits(@PathVariable String id, @RequestParam boolean includeMembers) {
-        securityUtils.assertAuthIsPermittedApp("org","team-catalog-frackend");
+        securityUtils.assertAuthIsPermittedApp("org", "team-catalog-frackend");
         try {
             var units = nomGraphClient.getLeaderMembersActiveOnlyV2(id, includeMembers);
             return units.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
@@ -152,4 +155,11 @@ public class ResourceController {
     static class ResourcePageResponse extends RestResponsePage<ResourceResponse> {
     }
 
+    @ExceptionHandler({
+            NotFoundException.class
+    })
+    public ResponseEntity<StandardResponse> handleNotFound(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(StandardResponse.builder().message(e.getMessage()).build());
+    }
 }

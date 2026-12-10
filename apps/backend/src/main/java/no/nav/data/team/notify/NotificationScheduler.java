@@ -33,7 +33,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static no.nav.data.common.utils.StreamUtils.*;
-import static org.docx4j.com.google.common.math.IntMath.pow;
 import static org.springframework.util.CollectionUtils.isEmpty;
 
 @Slf4j
@@ -139,7 +138,7 @@ public class NotificationScheduler {
         for (var task : tasks) {
             if (errors >= maxErrors) {
                 snoozeTimes = Math.max(snoozeTimes + 1, 5);
-                snooze = LocalDateTime.now().plusMinutes(3L + pow(4, snoozeTimes));
+                snooze = LocalDateTime.now().plusMinutes(3L + (long)Math.pow(4, snoozeTimes));
                 log.warn("NotifyTasks - Max Errors reached -> Snoozing until {}", snooze);
                 return;
             }

@@ -97,7 +97,7 @@ jobs:
           team: org
       - name: Generate SBOM, attest and sign image
         id: attest-sign
-        uses: nais/attest-sign@bd2c77d4b9823efbb63458e643ea4d5acab15734 # ratchet:nais/attest-sign@v2
+        uses: nais/attest-sign@718bde5819a07316ceb62c0b4c971d9ffd2f926e # ratchet:nais/attest-sign@v2
         with:
           image_ref: ${{needs.build.outputs.image}}
 

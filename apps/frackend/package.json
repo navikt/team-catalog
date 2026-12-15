@@ -16,7 +16,7 @@
     "@navikt/oasis": "4.2.3",
     "@navikt/vite-mode": "1.0.1",
     "express": "5.3.0",
-    "helmet": "8.3.0",
+    "helmet": "9.0.0",
     "http-proxy-middleware": "4.2.2",
     "unleash-client": "6.12.2"
   },

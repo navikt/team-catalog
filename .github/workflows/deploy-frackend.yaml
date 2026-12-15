@@ -51,6 +51,12 @@ jobs:
         working-directory: apps/frackend
         run: npm run build
 
+      - name: Rydd opp frackend dependencies
+        working-directory: apps/frackend
+        run: npm ci --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
+
       - name: Build and push Docker image
         uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef # ratchet:nais/docker-build-push@v1.0.1
         id: docker-push

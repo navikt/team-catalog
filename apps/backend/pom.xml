@@ -18,7 +18,7 @@
         <java.version>25</java.version>
 
         <springdoc.version>3.2.1</springdoc.version>
-        <hypersistence-utils-hibernate-73.version>3.16.0</hypersistence-utils-hibernate-73.version>
+        <hypersistence-utils-hibernate-73.version>3.16.1</hypersistence-utils-hibernate-73.version>
         <logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
         <docx4j.version>17.3.8</docx4j.version>
         <shedlock.version>7.12.0</shedlock.version>     <!-- bytte ut med bruk av Leader Elecctor ? -->
